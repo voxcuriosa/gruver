@@ -218,10 +218,20 @@
     const data = JSON.parse(text);
     const subs = Array.isArray(data.submissions) ? data.submissions : [];
     const topicModes = data.topicGradingModes || {};
+    const topicIdsByTitle = new Map();
+    for (const s of subs) {
+      const t = (s.topicTitle || "Curiosa-prøve").trim();
+      const tid = `${s.topicId || s.topicSlug || ""}::${s.gradingMode || ""}`;
+      if (!topicIdsByTitle.has(t)) topicIdsByTitle.set(t, new Set());
+      if (tid !== "::") topicIdsByTitle.get(t).add(tid);
+    }
     const grouped = {};
     for (const s of subs) {
       const student = (s.studentFolderName || s.studentName || "").trim();
-      const assignment = (s.topicTitle || "Curiosa-prøve").trim();
+      const baseTitle = (s.topicTitle || "Curiosa-prøve").trim();
+      const hasMultipleTopics = (topicIdsByTitle.get(baseTitle)?.size || 0) > 1;
+      const modeLabel = s.gradingMode ? ` [${s.gradingMode}]` : s.topicId ? ` [${String(s.topicId).slice(0, 6)}]` : "";
+      const assignment = hasMultipleTopics ? `${baseTitle}${modeLabel}` : baseTitle;
       const detectedScale = mapGradingModeToScale(s.gradingMode || topicModes[assignment]);
       if (detectedScale && !assignmentScales[assignment]) {
         assignmentScales[assignment] = detectedScale;

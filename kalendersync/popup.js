@@ -13,9 +13,25 @@ const autosyncBadgeEl = document.getElementById("autosync-badge");
 // Sjekk om lokal bro for auto-sync kjører
 fetch("http://127.0.0.1:8765/ping")
   .then((r) => {
-    if (r.ok) autosyncBadgeEl.style.display = "block";
+    if (r.ok) autosyncBadgeEl.style.display = "flex";
   })
   .catch(() => {});
+
+const btnForceAutosync = document.getElementById("btn-force-autosync");
+if (btnForceAutosync) {
+  btnForceAutosync.addEventListener("click", async () => {
+    await chrome.storage.local.set({ lastAutoSync: 0 });
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.id && tab.url && tab.url.includes("inschool.visma.no")) {
+      statusEl.textContent = "Starter manuell synkronisering...";
+      statusEl.className = "info";
+      chrome.tabs.reload(tab.id);
+    } else {
+      statusEl.textContent = "Åpne en InSchool-fane for å synkronisere.";
+      statusEl.className = "err";
+    }
+  });
+}
 
 // Nullstill badge når popup åpnes
 if (chrome.action && chrome.action.setBadgeText) {
@@ -28,7 +44,8 @@ chrome.storage.local.get(["facultyId", "weeks", "skipMotetid", "includeLessons",
     const t = new Date(res.lastAutoSync).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
     const s = res.lastAutoSyncSummary;
     const summary = s ? ` (${s.toOutlook} → Outlook, ${s.toInschool} → InSchool)` : "";
-    setStatus(`Sist auto-synk: kl. ${t}${summary}`, "ok");
+    statusEl.textContent = `Sist auto-synk: kl. ${t}${summary}`;
+    statusEl.className = "ok";
   }
   if (res.facultyId) facultyIdEl.value = res.facultyId;
   if (res.weeks) weeksEl.value = res.weeks;
@@ -40,20 +57,27 @@ chrome.storage.local.get(["facultyId", "weeks", "skipMotetid", "includeLessons",
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tab && tab.url && tab.url.includes("inschool.visma.no")) {
-        const [{ result }] = await chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          func: () => {
-            const urls = [window.location.href, ...performance.getEntriesByType("resource").map((r) => r.name)];
-            for (const u of urls) {
-              const m = u.match(/\/faculty\/(\d+)\//);
-              if (m) return m[1];
-            }
-            return null;
-          },
-        });
-        if (result) {
-          facultyIdEl.value = result;
-          chrome.storage.local.set({ facultyId: result });
+        const directMatch =
+          tab.url.match(/\/faculty\/(\d+)\//) ||
+          (tab.url.includes("type=teacher") && tab.url.match(/[?&]id=(\d+)/));
+        let foundId = directMatch ? directMatch[1] : null;
+        if (!foundId) {
+          const [{ result }] = await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            func: () => {
+              const urls = [window.location.href, ...performance.getEntriesByType("resource").map((r) => r.name)];
+              for (const u of urls) {
+                const m = u.match(/\/faculty\/(\d+)\//) || (u.includes("type=teacher") && u.match(/[?&]id=(\d+)/));
+                if (m) return m[1];
+              }
+              return null;
+            },
+          });
+          foundId = result;
+        }
+        if (foundId) {
+          facultyIdEl.value = foundId;
+          chrome.storage.local.set({ facultyId: foundId });
         }
       }
     } catch (_) {}
@@ -69,6 +93,12 @@ function saveSettings() {
     includeActivities: includeActivitiesEl.checked,
   });
 }
+
+weeksEl.addEventListener("change", saveSettings);
+facultyIdEl.addEventListener("change", saveSettings);
+skipMotetidEl.addEventListener("change", saveSettings);
+includeLessonsEl.addEventListener("change", saveSettings);
+includeActivitiesEl.addEventListener("change", saveSettings);
 
 function filterItems(rawItems) {
   return rawItems.filter((item) => {

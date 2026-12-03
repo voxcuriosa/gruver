@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "InSchool Sync",
-  "version": "1.6.49",
+  "version": "1.6.63",
   "description": "Synkroniser timeplan og karakterer mellom Visma InSchool, Outlook/Teams og Curiosa.",
   "permissions": ["activeTab", "storage", "scripting", "cookies", "notifications"],
   "background": {

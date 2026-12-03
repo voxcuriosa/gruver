@@ -142,8 +142,8 @@
         <ol>
           <li>Last ned <a href="OutlooktilInSchool.zip" download style="color:#60a5fa">OutlooktilInSchool.zip</a>.</li>
           <li>Gå til <a href="https://make.powerautomate.com" target="_blank" style="color:#60a5fa">make.powerautomate.com</a> → <strong>Mine flyter → Importer → Importer pakke (avskrevet)</strong> og last opp filen.</li>
-          <li>Sjekk at øverste linje står på <strong>Opprett som ny</strong>, klikk <strong>Velg ved import</strong> på linjene med rødt utropstegn → velg/opprett <strong>Office 365 Outlook</strong> og <strong>OneDrive for Business</strong> → <strong>Lagre</strong> → <strong>Importer</strong>.</li>
-          <li>Åpne flyten (<strong>Rediger</strong>), sjekk at <code>Calendar</code> (hovedkalenderen) og mappen <code>/InSchool sync</code> er valgt, og trykk <strong>Lagre</strong>. Flyten lager nå <code>outlook-events.json</code> automatisk hver dag. <strong>Første gang:</strong> Trykk <strong>Kjør (Run)</strong> på flyten for å opprette <code>outlook-events.json</code> i OneDrive med én gang (så slipper du å vente til neste dag).</li>
+          <li>Sjekk at øverste linje (selve flyten) står på <strong>Opprett som ny</strong> (ikke <em>Oppdater</em>). Under <strong>Relaterte ressurser</strong> klikker du <strong>Velg ved import</strong> på hver linje med rødt utropstegn: velg din eksisterende tilkobling for <strong>Office 365 Outlook</strong> og <strong>OneDrive for Business</strong> (eller klikk <strong>Opprett ny</strong>, logg inn med jobb-/skolekontoen din, gå tilbake til import-fanen og trykk <strong>Oppdater listen</strong>). Trykk <strong>Lagre</strong> på hver linje og deretter <strong>Importer</strong> nederst.</li>
+          <li>Gå til <strong>Mine flyter</strong> i menyen til venstre på <code>make.powerautomate.com</code>, finn den nye flyten og klikk <strong>Rediger</strong> (blyant-ikonet). Sjekk at <code>Calendar</code> (hovedkalenderen) er valgt i Outlook-steget og mappen <code>/InSchool sync</code> er valgt i OneDrive-steget, og trykk <strong>Lagre</strong> øverst til høyre. Flyten lager nå <code>outlook-events.json</code> automatisk hver dag. <strong>Første gang:</strong> Gå tilbake til flytens oversiktsside (pilen øverst til venstre) og trykk <strong>Kjør (Run)</strong> på verktøylinjen øverst for å opprette <code>outlook-events.json</code> i OneDrive med én gang (så slipper du å vente til neste dag).</li>
           <li>Åpne InSchool i Chrome, klikk på utvidelsesikonet, trykk <strong>«Velg Outlook-fil (.json) → InSchool»</strong> og velg <code>outlook-events.json</code> (duplikater hoppes over automatisk). <strong style="color:#fbbf24;">(Dette siste steget må gjentas manuelt hver gang du vil hente nye møter inn i InSchool.)</strong></li>
         </ol>
       </div>
@@ -173,10 +173,10 @@
           <li>Kjør den i bakgrunnen på Mac/PC: <code>python3 local_bridge.py</code>.
             <ul style="margin-top:6px;">
               <li><strong>Windows (automatisk ved oppstart):</strong> Trykk <code>Win + R</code>, skriv <code>shell:startup</code> → <strong>Ny → Snarvei</strong> → <code>pythonw.exe "C:\sti\til\local_bridge.py"</code> (kjører usynlig i bakgrunnen).</li>
-              <li><strong>Mac (automatisk ved oppstart):</strong> Legg den inn som en <code>LaunchAgent</code> i <code>~/Library/LaunchAgents/</code>.</li>
+              <li><strong>Mac (automatisk ved oppstart):</strong> Legg den inn som en <code>LaunchAgent</code> i <code>~/Library/LaunchAgents/</code> med <code>/usr/local/bin/python3</code>, og gi denne Python-filen <strong>Full disktilgang</strong> under <em>Systeminnstillinger → Personvern og sikkerhet</em> slik at den får lese <code>outlook-events.json</code> fra OneDrive.</li>
             </ul>
           </li>
-          <li>Når den kjører, synkroniserer Chrome-utvidelsen <strong>begge veier</strong> automatisk én gang i døgnet når du åpner InSchool (lagrer <code>inschool-sync.json</code> og leser inn <code>outlook-events.json</code>).</li>
+          <li>Når den kjører, synkroniserer Chrome-utvidelsen <strong>begge veier</strong> automatisk hver time når du åpner InSchool (lagrer <code>inschool-sync.json</code> og leser inn <code>outlook-events.json</code>).</li>
         </ol>
         <p style="margin-top:14px;"><strong>Personvern:</strong> Alt kjører 100 % lokalt i din egen nettleser på din egen PC/Mac – ingenting forlater maskinen din, og ingen data sendes til tredjepartsservere.</p>
       </div>

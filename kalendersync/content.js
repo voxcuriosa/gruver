@@ -1,5 +1,5 @@
 (async () => {
-  const SYNC_INTERVAL_MS = 20 * 60 * 60 * 1000; // 20 timer
+  const SYNC_INTERVAL_MS = 1 * 60 * 60 * 1000; // 1 time
 
   const settings = await chrome.storage.local.get([
     "facultyId",
@@ -19,8 +19,8 @@
 
   // Sjekk om lokal bro (local_bridge.py) kjører
   try {
-    const ping = await fetch("http://127.0.0.1:8765/ping");
-    if (!ping.ok) return;
+    const ping = await chrome.runtime.sendMessage({ type: "fetchBridge", path: "/ping" });
+    if (!ping || !ping.ok) return;
   } catch (_) {
     return;
   }
@@ -81,7 +81,9 @@
       type: item.type || "LESSON",
     }));
 
-    const resp = await fetch("http://127.0.0.1:8765/save-inschool", {
+    const resp = await chrome.runtime.sendMessage({
+      type: "fetchBridge",
+      path: "/save-inschool",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -94,10 +96,12 @@
     if (resp.ok) {
       let createdInInschool = 0;
       try {
-        const outlookResp = await fetch("http://127.0.0.1:8765/outlook-events");
-        if (outlookResp.ok) {
-          const paData = await outlookResp.json();
+        const bridgeRes = await chrome.runtime.sendMessage({ type: "fetchBridge", path: "/outlook-events" });
+        console.log("[InSchool Sync] /outlook-events bridgeRes:", bridgeRes && bridgeRes.ok, bridgeRes && bridgeRes.status, bridgeRes && bridgeRes.error);
+        if (bridgeRes && bridgeRes.ok && bridgeRes.text) {
+          const paData = JSON.parse(bridgeRes.text);
           const outlookEvents = Array.isArray(paData) ? paData : paData.value || paData.events || [];
+          console.log("[InSchool Sync] outlookEvents count:", outlookEvents.length);
           const existingKeys = new Set(
             allItems.map((it) => {
               const isoDate = (it.date || "").split("/").reverse().join("-");
@@ -110,7 +114,11 @@
             return { date: formatted.slice(0, 10), time: formatted.slice(11, 16) };
           };
           const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-          const xsrf = m ? decodeURIComponent(m[1]) : "";
+          let xsrf = m ? decodeURIComponent(m[1]) : "";
+          if (!xsrf) {
+            const xsrfRes = await chrome.runtime.sendMessage({ type: "getXsrfToken", url: window.location.href });
+            xsrf = (xsrfRes && xsrfRes.token) || "";
+          }
           for (const ev of outlookEvents) {
             const subject = (ev.subject || ev.Subject || "").trim().slice(0, 50);
             const startRaw = ev.startWithTimeZone || ev.start || ev.Start || "";

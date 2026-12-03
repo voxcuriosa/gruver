@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personvernerklæring – InSchool Kalender Sync</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      color: #1f2937;
+    }
+    h1 { font-size: 24px; }
+    h2 { font-size: 18px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Personvernerklæring – InSchool Kalender Sync</h1>
+  <p><em>Sist oppdatert: 16. november 2026</em></p>
+
+  <h2>1. Datainnsamling</h2>
+  <p>Utvidelsen <strong>InSchool Kalender Sync</strong> samler ikke inn, lagrer ikke og selger ikke personopplysninger eller brukerdata til utvikleren eller tredjeparter.</p>
+
+  <h2>2. Lokal lagring</h2>
+  <p>Innstillinger du selv legger inn (Lærer-ID, antall uker, valgfri Power Automate Webhook URL og tidspunkt for siste synkronisering) lagres utelukkende lokalt i din egen nettleser via <code>chrome.storage.local</code>.</p>
+
+  <h2>3. Dataoverføring</h2>
+  <p>Timeplandata hentes direkte fra din aktive innlogging i Visma InSchool i nettleseren, og brukes kun til å generere en lokal <code>.ics</code>-fil eller sendes direkte til din egen oppgitte Power Automate Webhook URL.</p>
+
+  <h2>4. Kontakt</h2>
+  <p>Spørsmål kan rettes til <span id="contact-email"></span>.</p>
+  <script>
+    (function () {
+      const u = "borchgrevink", d = "gmail.com";
+      const a = document.createElement("a");
+      a.href = "mai" + "lto:" + u + "@" + d;
+      a.textContent = u + "@" + d;
+      document.getElementById("contact-email").appendChild(a);
+    })();
+  </script>
+</body>
+</html>

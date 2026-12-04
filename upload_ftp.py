@@ -1,7 +1,24 @@
+import datetime
 import ftplib
 import os
 import subprocess
 import sys
+from zoneinfo import ZoneInfo
+
+
+def _check_deploy_hours():
+    if os.environ.get("ALLOW_WORK_HOURS_DEPLOY") in ("1", "true"):
+        return
+    now = datetime.datetime.now(ZoneInfo("Europe/Oslo"))
+    total_minutes = now.hour * 60 + now.minute
+    if now.weekday() < 5 and (8 * 60 <= total_minutes <= 15 * 60 + 30):
+        sys.exit(
+            f"Tidssperre: FTP-opplasting er blokkert i arbeidstiden (man-fre 08:00-15:30 Europe/Oslo). "
+            f"Nå er kl. {now.strftime('%H:%M')}. Sett ALLOW_WORK_HOURS_DEPLOY=1 for å overstyre."
+        )
+
+
+_check_deploy_hours()
 
 # FTP Settings
 FTP_HOST = "voxcuriosa.no"
